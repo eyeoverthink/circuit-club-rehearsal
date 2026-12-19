@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Circuit Club / Overlay</title>
+ <style>
+ *{box-sizing:border-box}body{margin:0;color:#fff;font-family:Arial,sans-serif;background:transparent;overflow:hidden}
+ article{position:fixed;width:min(740px,92vw);left:50%;bottom:23%;transform:translateX(-50%);display:flex;align-items:center;gap:2%;padding:1.6% 2%;background:#111420f5;border-left:10px solid #c0fa50;border-radius:6px 38px 6px 6px;box-shadow:0 15px 60px #0005;overflow:hidden}
+ [hidden]{display:none}svg{width:27%;flex-shrink:0}small{color:#c0fa50;letter-spacing:.13em;font:bold clamp(10px,1.2vw,16px) monospace}
+ h1{font:italic 900 clamp(22px,4vw,52px)/1 Arial;margin:8px 0;letter-spacing:-.05em;overflow-wrap:anywhere}p{font-weight:bold;margin:0;color:#dddaf7}
+ article.play{animation:in .34s ease-out, out .31s ease-in 4.2s forwards}
+ .play:after{content:"";height:6px;background:#bd9cff;position:absolute;bottom:0;left:0;animation:meter 4.2s linear}
+ @keyframes in{from{opacity:0;transform:translate(-70%,30%) skew(-9deg)}}@keyframes out{to{transform:translate(-27%,25%);opacity:0}}@keyframes meter{from{width:100%}to{width:0}}
+ body.deck{background:#111420;padding:6vw}button,input{padding:14px;border:0;border-radius:8px;font:bold 16px Arial;margin:5px;background:#c0fa50;color:#111420}input{width:min(360px,90%);background:white}
+ nav p{margin-bottom:22px}body.strip article{left:4vw;bottom:6vh;transform:none;width:min(540px,86vw)}
+ </style>
+ <nav hidden><small>CIRCUIT CLUB / LAUNCH LOOP</small><h1>Announce the next move.</h1>
+ <p>Enter a display name and cue an alert. This page controls sources in the same browser profile when local channels are available.</p>
+ <input placeholder="Optional display name" maxlength="24" aria-label="Display name"><div></div></nav>
+ <article hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 480" role="img" aria-label="Circuit Club race helmet">
+ <defs>
+ <linearGradient id="shell" x2="0.9" y2="1"><stop stop-color="#fff"/><stop offset=".36" stop-color="#c0fa50"/><stop offset="1" stop-color="#19242e"/></linearGradient>
+ <linearGradient id="glass" x2=".18" y2="1"><stop stop-color="#110f22"/><stop offset=".38" stop-color="#bd9cff"/><stop offset=".52" stop-color="#623e8b"/><stop offset=".56" stop-color="#15182d"/><stop offset="1" stop-color="#081220"/></linearGradient>
+ <pattern id="check" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><path d="M0 0h16v16H0zm16 16h16v16H16z" fill="#151522"/></pattern>
+ </defs>
+ <ellipse cx="300" cy="434" rx="197" ry="17" fill="#050612" opacity=".6"/>
+ <g transform="rotate(-8 280 250)" stroke="#111423" stroke-linejoin="round" stroke-width="9">
+ <path d="M94 310C50 162 157 40 310 43Q452 41 492 167L466 252L513 351Q521 391 447 407L168 364Z" fill="url(#shell)"/>
+ <path d="M87 186Q109 91 221 52L304 50Q206 90 177 198L164 340L90 307Z" fill="#191c30"/>
+ <path d="M197 166Q258 57 376 54L402 66Q257 104 241 215Z" fill="url(#check)" stroke="none"/>
+ <path d="M226 172Q362 117 489 150L502 176L477 257Q379 267 269 236Z" fill="url(#glass)"/>
+ <path d="M285 168L327 159L379 241L341 240Z M341 155L357 153L408 241L392 242Z" fill="#fff" opacity=".25" stroke="none"/>
+ <path d="M472 269L503 296L511 353Q444 373 373 341L267 257L351 276Z" fill="#c0fa50"/>
+ <path d="M460 305L494 305M447 321H498M463 337H500" stroke-linecap="round"/>
+ <path d="M204 271L315 343L174 320L109 278" fill="none" stroke="#bd9cff" stroke-width="23"/>
+ <circle cx="206" cy="215" r="64" fill="#141628"/><circle cx="206" cy="215" r="45" fill="none" stroke="#c0fa50" stroke-width="4"/>
+ <text x="206" y="228" text-anchor="middle" font-family="Arial,sans-serif" font-size="39" font-weight="900" font-style="italic" fill="white" stroke="none">CC</text>
+ <path d="M125 333L318 365Q435 409 508 375L471 413L147 386Z" fill="#101221"/>
+ <path d="M134 345L342 381" stroke="#c0fa50" stroke-width="6"/>
+ </g></svg><div><small id="type"></small><h1 id="line"></h1><p id="detail"></p></div></article>
+ <script>
+ const labels=[['NEW FOLLOW','Welcome aboard','Take your spot on the grid.'],['RAID','Crew incoming','Make room in the pit lane.'],['MILESTONE','New record','That one goes in the books.'],['ROUND OPEN','Choose the route','Vote for our next run.']]
+ const mode='Overlay',deck=document.querySelector('nav'),card=document.querySelector('article')
+ const channel=null
+ let timer,ctx
+ function cue(index,who=''){
+  if(!Number.isInteger(index)||index<0||index>3||typeof who!=='string')return
+  const [kind,line,detail]=labels[index]
+  document.getElementById('type').textContent=kind+'   /   CIRCUIT CLUB'
+  document.getElementById('line').textContent=who.trim().slice(0,24)||line
+  document.getElementById('detail').textContent=detail
+  clearTimeout(timer);card.hidden=false;card.className='';void card.offsetWidth;card.className='play'
+  timer=setTimeout(()=>card.hidden=true,4550)
+
+ }
+ function fire(i){
+  const data={index:i,who:document.querySelector('input').value}
+  cue(i,data.who);if(mode==='Control')channel?.postMessage(data)
+ }
+ if(mode==='Control'){
+  deck.hidden=false;document.body.className='deck'
+  labels.forEach((row,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+row[0];b.onclick=()=>fire(i);deck.querySelector('div').append(b)})
+ }else if(mode==='Lower-Third'){
+  document.body.className='strip';card.hidden=false
+  document.getElementById('type').textContent='CIRCUIT CLUB / 01'
+  document.getElementById('line').textContent='Launch Loop'
+  document.getElementById('detail').textContent='Jett × Rue'
+ }else{
+  if(channel)channel.onmessage=({data})=>cue(data?.index,data?.who)
+  window.triggerAlert=cue
+  if(location.hash==='#preview')cue(0)
+ }
+ </script></html>
